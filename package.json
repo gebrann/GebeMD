@@ -1,0 +1,20 @@
+{
+  "name": "gebemd",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GebeMD — Lightweight WhatsApp bot on N|Solid Runtime (Node.js 26 LTS)",
+  "main": "index.js",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "start": "NODE_ENV=production nsolid --env-file=.env index.js"
+  },
+  "dependencies": {
+    "axios": "^1.23.0",
+    "baileys": "^7.2.2",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
