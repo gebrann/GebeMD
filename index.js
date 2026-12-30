@@ -19,6 +19,7 @@ import makeWASocket, {
 } from "baileys";
 
 import { relayAudioSticker } from "./sticker-audio-patch.js";
+import { generateBrat } from "./brat.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -952,6 +953,29 @@ async function handleTagAllCommand(sock, msg, customMessage) {
   );
 }
 
+async function handleBratCommand(sock, msg, text) {
+  const jid = msg.key.remoteJid;
+  if (!text) {
+    await sock.sendMessage(
+      jid,
+      { text: "Contoh: .brat lagi ngoding" },
+      { quoted: msg }
+    );
+    return;
+  }
+
+  try {
+    const webpBuffer = await generateBrat(text);
+    await sock.sendMessage(jid, { sticker: webpBuffer }, { quoted: msg });
+  } catch {
+    await sock.sendMessage(
+      jid,
+      { text: "Gagal membuat stiker brat." },
+      { quoted: msg }
+    );
+  }
+}
+
 async function handleIncomingMessage(sock, msg) {
   if (!msg?.message || !msg.key?.remoteJid) return;
   if (msg.key.fromMe) return;
@@ -986,6 +1010,7 @@ async function handleIncomingMessage(sock, msg) {
         ".menu - Tampilkan daftar perintah",
         ".s - Buat stiker dari gambar/video pendek (kirim/reply)",
         ".ssound - Buat stiker suara native dari video bersuara (kirim/reply)",
+        ".brat <teks> - Buat stiker brat",
         ".ai <pertanyaan> - Tanya Gemini AI",
         ".kick - Keluarkan member grup (admin/owner, mention/reply)",
         ".tagall [pesan] - Mention semua member grup (admin/owner)",
@@ -1013,6 +1038,9 @@ async function handleIncomingMessage(sock, msg) {
       break;
     case ".tagall":
       await handleTagAllCommand(sock, msg, argText);
+      break;
+    case ".brat":
+      await handleBratCommand(sock, msg, argText);
       break;
     default:
       break;
